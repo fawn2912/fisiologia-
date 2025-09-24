@@ -1,0 +1,1118 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Resumo de Fisiologia</title>
+<meta name="description" content="Resumo interativo de fisiologia: cardíaca, pele e respiratória. Carrossel com resumos completos e quiz final.">
+<style>
+/* =========================================================================
+   Tema e variáveis
+   ========================================================================= */
+:root{
+  --bg-1: #f6fbff;
+  --bg-2: #eef6ff;
+  --card: #ffffff;
+  --accent: #0b6cff;
+  --accent-2: #0f84ff;
+  --muted: #6b7a8a;
+  --glass: rgba(11,108,255,0.06);
+  --success: #0b8a4a;
+  --danger: #b31c1c;
+  --max-width: 1150px;
+  --radius: 14px;
+  --shadow: 0 12px 36px rgba(11,108,255,0.06);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", "Segoe UI Mono", monospace;
+}
+
+/* =========================================================================
+   Reset & base
+   ========================================================================= */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: linear-gradient(180deg,var(--bg-1),var(--bg-2));
+  color:#042233;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  padding:28px;
+  line-height:1.5;
+}
+
+/* =========================================================================
+   Layout container
+   ========================================================================= */
+.container{
+  max-width: var(--max-width);
+  margin: 0 auto;
+}
+
+/* =========================================================================
+   Header (only the requested title)
+   ========================================================================= */
+header{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  margin-bottom:18px;
+}
+.logo{
+  width:64px;
+  height:64px;
+  border-radius:12px;
+  background: linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#fff;
+  font-weight:800;
+  font-size:20px;
+  box-shadow: 0 8px 26px rgba(15,132,255,0.14);
+  flex-shrink:0;
+}
+h1{
+  margin:0;
+  font-size:22px;
+  letter-spacing:0.2px;
+}
+
+/* =========================================================================
+   Card and carousel container
+   ========================================================================= */
+.card{
+  background:var(--card);
+  border-radius: var(--radius);
+  padding:18px;
+  box-shadow: var(--shadow);
+  border:1px solid rgba(11,108,255,0.04);
+}
+
+/* carousel */
+.carousel{
+  margin-top:12px;
+  overflow:hidden;
+  position:relative;
+}
+
+/* slides container */
+.slides{
+  display:flex;
+  gap:20px;
+  transition: transform .52s cubic-bezier(.2,.9,.2,1);
+  will-change:transform;
+}
+
+/* each slide fills container width */
+.slide{
+  min-width:100%;
+  display:block;
+  padding:10px 0;
+}
+
+/* slide internals: main + aside */
+.slide-inner{
+  display:grid;
+  grid-template-columns: 1fr 360px;
+  gap:20px;
+  align-items:start;
+}
+@media (max-width:980px){
+  .slide-inner{grid-template-columns:1fr}
+}
+
+/* summary scroll region */
+.summary{
+  max-height:64vh;
+  overflow:auto;
+  padding-right:8px;
+}
+
+/* badges/titles */
+.badge{
+  display:inline-block;
+  padding:6px 12px;
+  background:var(--glass);
+  color:var(--accent-2);
+  border-radius:999px;
+  font-weight:800;
+  font-size:12px;
+}
+.summary h2{margin:6px 0 12px 0;font-size:18px}
+.summary h3{color:var(--accent);margin:12px 0 6px}
+
+/* text */
+.summary p, .summary li{font-size:15px;color:#0b2630}
+.summary ul{margin:8px 0 14px 20px}
+
+/* highlight box */
+.highlight{
+  background:linear-gradient(90deg,#f1f8ff,#f8fbff);
+  padding:8px 12px;border-radius:10px;border:1px solid rgba(11,108,255,0.04);
+  margin:10px 0;
+}
+
+/* small helpers */
+.muted{color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:6px}
+
+/* =========================================================================
+   Controls (top-right)
+   ========================================================================= */
+.controls{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:8px;
+}
+.toc{display:flex;gap:8px;align-items:center}
+.toc button{
+  background:transparent;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;font-weight:700;color:var(--muted);
+}
+.toc button.active{color:var(--accent-2);background:var(--glass);border:1px solid rgba(15,132,255,0.08)}
+
+/* buttons */
+.btn{
+  background: linear-gradient(180deg,var(--accent),var(--accent-2));
+  color:white;border:0;padding:10px 14px;border-radius:10px;font-weight:700;cursor:pointer;
+  box-shadow: 0 8px 20px rgba(11,108,255,0.12);transition: transform .12s ease;
+}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--accent-2);border:1px solid rgba(15,132,255,0.12);box-shadow:none}
+
+/* progress bar */
+.progress{
+  height:7px;
+  background:linear-gradient(90deg, rgba(11,108,255,0.05), rgba(15,132,255,0.02));
+  border-radius:999px;
+  overflow:hidden;
+  margin-top:10px;
+}
+.progress > div{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .45s ease;
+}
+
+/* =========================================================================
+   Aside (summary shortcuts, tips)
+   ========================================================================= */
+.aside-card{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+.aside-card .card{padding:12px}
+
+/* =========================================================================
+   QUIZ (final) styling
+   ========================================================================= */
+.quiz-section{
+  margin-top:28px;
+  padding:18px;
+  border-radius:12px;
+  background:linear-gradient(180deg, rgba(11,108,255,0.03), rgba(11,108,255,0.01));
+  border:1px solid rgba(11,108,255,0.04);
+}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.quiz-grid{display:grid;grid-template-columns:1fr 340px;gap:18px;margin-top:14px}
+@media (max-width:980px){ .quiz-grid{grid-template-columns:1fr} }
+
+.question-card{
+  background:var(--card);
+  border-radius:12px;
+  padding:14px;
+  border:1px solid rgba(11,108,255,0.04);
+  margin-bottom:12px;
+}
+.question-card .q-title{font-weight:800;margin-bottom:6px}
+.answers{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.answer{
+  padding:12px;border-radius:10px;border:1px solid rgba(11,108,255,0.06);background:white;cursor:pointer;font-weight:700;text-align:left;
+}
+.answer.correct{background:linear-gradient(90deg,#e6fbf0,#f4fffa);border-color:rgba(18,184,115,0.12);color:var(--success)}
+.answer.wrong{background:linear-gradient(90deg,#fff0f0,#fff7f7);border-color:rgba(255,70,70,0.08);color:var(--danger)}
+.answer.disabled{opacity:0.75;pointer-events:none}
+.explanation{font-size:14px;color:var(--muted);margin-top:8px;padding-top:8px;border-top:1px dashed rgba(11,108,255,0.04)}
+
+/* score card */
+.score-card{
+  position:sticky;top:18px;align-self:start;background:var(--card);padding:12px;border-radius:12px;border:1px solid rgba(11,108,255,0.04);
+}
+.score-number{font-size:28px;font-weight:900;color:var(--accent-2)}
+.progress-bar{height:10px;background:rgba(11,108,255,0.06);border-radius:999px;margin-top:10px;overflow:hidden}
+.progress-bar>div{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .5s ease}
+
+/* small helpers and code style */
+pre{background:#f3f7ff;padding:10px;border-radius:8px;overflow:auto;font-family:var(--mono);font-size:13px}
+code.inline{background:#f3f7ff;padding:4px 6px;border-radius:6px;font-family:var(--mono)}
+
+/* accessible focus */
+button:focus{outline:3px solid rgba(11,108,255,0.12);outline-offset:2px}
+
+/* final small-screen tweaks */
+@media (max-width:520px){
+  body{padding:14px}
+  .logo{width:56px;height:56px;font-size:18px;border-radius:12px}
+}
+</style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- HEADER -->
+    <header>
+      <div class="logo">FZ</div>
+      <h1>Resumo de Fisiologia</h1> <!-- only this, as requested -->
+    </header>
+
+    <!-- CAROUSEL + CONTROLS -->
+    <section class="card carousel" aria-roledescription="carousel" aria-label="Slides de resumo">
+      <div class="controls">
+        <div class="toc" role="tablist" aria-label="Navegação dos resumos">
+          <button class="toc-btn active" data-slide="0" role="tab" aria-selected="true">Cardíaca</button>
+          <button class="toc-btn" data-slide="1" role="tab">Pele</button>
+          <button class="toc-btn" data-slide="2" role="tab">Respiratória</button>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="prevBtn" class="btn ghost" aria-label="Anterior">←</button>
+          <button id="nextBtn" class="btn ghost" aria-label="Próximo">→</button>
+          <button id="expandBtn" class="btn" aria-pressed="false">Abrir resumo completo</button>
+        </div>
+      </div>
+
+      <!-- slides wrapper -->
+      <div style="overflow:hidden;margin-top:12px">
+        <div class="slides" id="slides">
+
+          <!-- ===========================
+               SLIDE 1 - FISIOLOGIA CARDÍACA
+               =========================== -->
+          <article class="slide" role="group" aria-label="Fisiologia Cardíaca">
+            <div class="slide-inner">
+              <!-- MAIN SUMMARY -->
+              <div class="summary">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+                  <span class="badge">Cardíaca</span>
+                  <h2>Fisiologia Cardíaca — resumo aprofundado</h2>
+                </div>
+
+                <!-- Anatomy -->
+                <h3>Anatomia funcional</h3>
+                <p>O coração é um órgão muscular com quatro câmaras (átrio direito, ventrículo direito, átrio esquerdo, ventrículo esquerdo).
+                   Válvulas atrioventriculares (tricúspide à direita, mitral à esquerda) previnem refluxo durante a sístole.
+                   Válvulas semilunares (pulmonar e aórtica) controlam a saída para circulação pulmonar e sistêmica.</p>
+
+                <p>Circulação coronariana: artérias coronárias direita e esquerda perfundem o miocárdio. O fluxo coronariano depende do débito cardíaco,
+                   pressão diastólica e resistência coronariana local; isquemia ocorre quando aporte insuficiente para demanda.</p>
+
+                <h3>Sistema de condução e eletrofisiologia</h3>
+                <p>O nó sinoatrial (SA) inicia o impulso; passa pelos átrios (onda P), chega ao nó atrioventricular (AV) onde há atraso fisiológico,
+                   segue pelo feixe de His e pelas fibras de Purkinje para rápida ativação ventricular (complexo QRS). Repolarização aparece como onda T.</p>
+
+                <ul>
+                  <li><strong>Nó SA:</strong> marca-passo primário, modulado por SNA (simpático: ↑FC; parassimpático: ↓FC).</li>
+                  <li><strong>Nó AV:</strong> atraso ~100–200 ms para permitir enchimento ventricular.</li>
+                  <li><strong>Fibras de Purkinje:</strong> condução rápida e coordenação da ejeção.</li>
+                </ul>
+
+                <h3>Ciclo cardíaco (fases)</h3>
+                <p>Fases principais:</p>
+                <ol>
+                  <li><strong>Diástole:</strong> enchimento passivo → diástase → contração atrial (completa enchimento).</li>
+                  <li><strong>Contração isovolumétrica:</strong> todas as válvulas fechadas, pressão sobe sem volume mudança.</li>
+                  <li><strong>Ejeção:</strong> quando pressão ventricular > arterial, semilunares abrem e sangue é ejetado.</li>
+                  <li><strong>Relaxamento isovolumétrico:</strong> semilunares fecham (S2) → início da diástole.</li>
+                </ol>
+
+                <p class="highlight"><strong>Bulhas:</strong> S1 = fechamento das válvulas AV (mitral/tricúspide); S2 = fechamento das semilunares (aórtica/pulmonar).</p>
+
+                <h3>Débito Cardíaco (DC) e Volume Sistólico (VS)</h3>
+                <p>Essencial para provas:</p>
+                <pre><code>DC = FC × VS
+VS = VDF − VSF</code></pre>
+
+                <p>Índice cardíaco = DC / área corporal. Reserva cardíaca = DC máximo − DC repouso.</p>
+
+                <h3>Determinantes do DC (pré-carga, pós-carga, contratilidade)</h3>
+                <ul>
+                  <li><strong>Pré-carga:</strong> volume diastólico final (VDF) — curva de Frank-Starling.</li>
+                  <li><strong>Pós-carga:</strong> pressão arterial / resistência arterial; aumento reduz VS.</li>
+                  <li><strong>Contratilidade:</strong> efeito inotrópico — catecolaminas e fármacos alteram força de ejeção.</li>
+                </ul>
+
+                <h3>Fração de Ejeção (FE)</h3>
+                <p>FE (%) = (VS / VDF) × 100. Indicador de função ventricular — normal ~55–70% (valores menores indicam insuficiência sistólica).</p>
+
+                <h3>Pressão arterial: conceitos e regulação</h3>
+                <p>Pressão arterial média (PAM) ~ DC × RVP. Barorreceptores carotídeos e aórticos ajustam rapidamente FC e tônus vascular via SNA.
+                   Respostas: ↑PA → ↓simpático (bradicardia, vasodilatação); ↓PA → ↑simpático (taquicardia, vasoconstrição).</p>
+
+                <h3>Medições — método auscultatório</h3>
+                <p>Sons de Korotkoff: primeiro som = PAS; desaparecimento = PAD. Atenção a postura (dependência postural) e efeitos transitórios.</p>
+
+                <h3>Electrocardiograma (ECG)</h3>
+                <p>Ondas e intervalos (P, QRS, T, PR, QT). Principais arritmias: fibrilação atrial, flutter atrial, taquicardias supraventriculares,
+                   extrassístoles ventriculares, bloqueios AV e arritmias ventriculares (taquicardia/fibrilação ventricular).</p>
+
+                <h3>Isquemia e teste de esforço</h3>
+                <p>Isquemia pode ser evidente apenas durante esforço (aumento de demanda). Teste ergométrico (stress test) avalia respostas ECG e sintomáticas.</p>
+
+                <h3>Hipertensão — conceitos essenciais</h3>
+                <p>Primária (essencial) ≈ 90% dos casos — multifatorial; secundária atribuível a causa específica. Efeitos: aumento pós-carga, hipertrofia ventricular,
+                   risco de IAM, AVC e doença renal.</p>
+
+                <h3>Resumos práticos e dicas para prova</h3>
+                <ul>
+                  <li>Decore fórmulas DC = FC × VS e VS = VDF − VSF; entenda implicações.</li>
+                  <li>S1 vs S2: origem e identificação.</li>
+                  <li>Determinantes do VS (saber prática clínica: volemia, vasodilatação/vasoconstrição, fármacos).</li>
+                  <li>Interpretar arritmias básicas no ECG e conceito de isquemia.</li>
+                </ul>
+
+                <!-- small extras to increase content and utility -->
+                <h3>Notas clínicas rápidas</h3>
+                <p class="muted">Taquicardia sinusal, flutter e fibrilação atrial são comuns; tratamento varia de controle da frequência a anticoagulação quando indicado
+                   (contexto clínico). Insuficiência cardíaca: distinguir por fração de ejeção reduzida vs preservada.</p>
+
+                <p class="note">Dica: desenhe o ciclo cardiaco, marque S1 e S2, e reflita onde surgem sopros (regurgitação vs estenose).</p>
+
+              </div>
+
+              <!-- ASIDE: atalhos & dicas (no usuário pediu que quiz fique só no final;
+                   aqui deixamos apenas resumo / atalhos, sem mini-quiz) -->
+              <aside class="aside-card">
+                <div class="card">
+                  <div style="font-weight:800;margin-bottom:8px">Atalhos Cardíacos</div>
+                  <div class="muted">Foque: fórmulas, S1/S2, pré/pós-carga e leitura básica de ECG.</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                    <div style="background:#eef6ff;padding:6px 10px;border-radius:999px;color:var(--accent-2);font-weight:800">DC = FC × VS</div>
+                    <div style="background:#f3f7ff;padding:6px 10px;border-radius:999px;color:var(--accent-2);font-weight:700">S1 = AV</div>
+                    <div style="background:#f3f7ff;padding:6px 10px;border-radius:999px;color:var(--accent-2);font-weight:700">S2 = SL</div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div style="font-weight:800;margin-bottom:6px">Mapa mental rápido</div>
+                  <ol style="margin:6px 0 0 18px">
+                    <li>Anatomia → válvulas → sopros</li>
+                    <li>Ciclo → fases → S1/S2</li>
+                    <li>DC → influenciado por FC, VS</li>
+                    <li>ECG → P, QRS, T</li>
+                  </ol>
+                </div>
+              </aside>
+            </div>
+          </article>
+
+          <!-- ===========================
+               SLIDE 2 - FISIOLOGIA DA PELE
+               =========================== -->
+          <article class="slide" role="group" aria-label="Fisiologia da Pele">
+            <div class="slide-inner">
+              <div class="summary">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+                  <span class="badge">Pele</span>
+                  <h2>Fisiologia da Pele — estrutura, funções e regulação</h2>
+                </div>
+
+                <h3>Visão geral do tegumento</h3>
+                <p>A pele é o maior órgão, com papel defensivo, de termorregulação, sensorial, excretor e sintético (vitamina D).
+                   Estrutura em três camadas principais: epiderme, derme e hipoderme.</p>
+
+                <h3>Epiderme — camadas e funções</h3>
+                <p>Epiderme: epitélio estratificado queratinizado. Camadas clássicas: basal (germinativa), espinhosa, granulosa e córnea.
+                   Queratinócitos migram e sofrem diferenciamento até se transformarem em camada córnea (barreira física).</p>
+
+                <ul>
+                  <li><strong>Basal:</strong> mitose e regeneração.</li>
+                  <li><strong>Espinhosa:</strong> junções de desmossomos, resistência mecânica.</li>
+                  <li><strong>Granulosa:</strong> produção de grânulos de queratohialina.</li>
+                  <li><strong>Córnea:</strong> células mortas ricamente queratinizadas.</li>
+                </ul>
+
+                <h3>Nutrição e inervação</h3>
+                <p>Epiderme é avascular: nutrição por difusão da derme. A pele contém numerosas terminações nervosas: tato, pressão, dor, temperatura.</p>
+
+                <h3>Derme — composição e funções</h3>
+                <p>Derme: tecido conjuntivo denso irregular — fibras colágenas (resistência), fibras elásticas (elasticidade), matriz extra-celular com ácido hialurônico.
+                   Contém vasos sanguíneos e linfáticos, glândulas, folículos e receptores sensoriais.</p>
+
+                <h3>Hipoderme</h3>
+                <p>Tecido subcutâneo com adipócitos: reserva energética, isolamento térmico e amortecimento mecânico.</p>
+
+                <h3>Anexos cutâneos</h3>
+                <ul>
+                  <li>Glândulas sudoríparas (eccrinas) — sudorese e termorregulação.</li>
+                  <li>Glândulas sebáceas — produção de sebo, barreira lipídica.</li>
+                  <li>Pelos — função sensorial e proteção.</li>
+                </ul>
+
+                <h3>Termorregulação e fluxo sanguíneo</h3>
+                <p>Fluxo cutâneo em repouso ≈ 400 mL/min; pode subir para ≈ 2500 mL/min em ambiente quente (vasodilatação).
+                   Vasoconstrição reduz perda de calor; sudorese aumenta perda por evaporação.</p>
+
+                <h3>Pigmentação</h3>
+                <p>Melanócitos produzem melanina que é transferida a queratinócitos; melanina protege contra raios UV.
+                   Escurecimento da pele pode ocorrer por escurecimento da melanina preexistente seguido de aumento da síntese.</p>
+
+                <h3>Tecido conjuntivo e reparo</h3>
+                <p>Colágeno e elastina mantêm integridade estrutural. Células do sistema imune cutâneo (Langerhans) participam da vigilância imunitária.
+                   Cicatrização envolve inflamação, proliferação e remodelação.</p>
+
+                <h3>Tipos de pele</h3>
+                <p>Endérmica (hidratada), seca, gordurosa, mista — diferenças na secreção sebácea e hidratação influenciam aparência e doenças como acne.</p>
+
+                <h3>Resumo prático e dicas</h3>
+                <ul>
+                  <li>Decorar camadas: Epiderme (avascular) → Derme (vascular) → Hipoderme (adiposa).</li>
+                  <li>Saber anexos e funções: sudoríparas, sebáceas, folículos.</li>
+                  <li>Entender papel da melanina e mecanismo de fotoproteção.</li>
+                  <li>Fluxo sanguíneo cutâneo é crucial para termorregulação.</li>
+                </ul>
+
+                <p class="note">Exemplos clínicos: queimaduras — grau superficial vs profundo (camadas atingidas); doenças inflamatórias (dermatites) associam-se a reação imune localizada.</p>
+
+              </div>
+
+              <!-- aside tips only -->
+              <aside class="aside-card">
+                <div class="card">
+                  <div style="font-weight:800;margin-bottom:6px">Atalhos — Pele</div>
+                  <div class="muted">Epiderme = avascular; derme = vasos + anexos; hipoderme = adipócitos.</div>
+                  <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+                    <div style="background:#eef6ff;padding:6px 10px;border-radius:999px;color:var(--accent-2);font-weight:700">Proteção</div>
+                    <div style="background:#eef6ff;padding:6px 10px;border-radius:999px;color:var(--accent-2);font-weight:700">Termorregulação</div>
+                    <div style="background:#eef6ff;padding:6px 10px;border-radius:999px;color:var(--accent-2);font-weight:700">Vitamina D</div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div style="font-weight:800;margin-bottom:6px">Memorização rápida</div>
+                  <ol style="margin:6px 0 0 18px">
+                    <li>Epiderme: camadas (basal → córnea)</li>
+                    <li>Derme: colágeno + vasos</li>
+                    <li>Hipoderme: gordura</li>
+                  </ol>
+                </div>
+              </aside>
+            </div>
+          </article>
+
+          <!-- ===========================
+               SLIDE 3 - FISIOLOGIA RESPIRATÓRIA
+               =========================== -->
+          <article class="slide" role="group" aria-label="Fisiologia Respiratória">
+            <div class="slide-inner">
+              <div class="summary">
+                <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+                  <span class="badge">Respiratória</span>
+                  <h2>Fisiologia Respiratória — mecânica, trocas e patologias</h2>
+                </div>
+
+                <h3>Estrutura e mecânica do tórax</h3>
+                <p>Caixa torácica — costelas, esterno, músculos intercostais e diafragma. Diafragma é músculo principal da inspiração,
+                   inervado pelo nervo frênico (C3–C5). Movimentos costais e diafragmáticos alteram volumes intratorácicos.</p>
+
+                <h3>Vias aéreas e epitélio respiratório</h3>
+                <p>Vias superiores condicionam o ar (aquecimento, umidificação). Traqueia e brônquios têm cartilagem; bronquíolos têm musculatura lisa.
+                   Epitélio respiratório pseudoestratificado ciliado com células caliciformes (muco).</p>
+
+                <h3>Pulmões e alvéolos</h3>
+                <p>Pulmões possuem lóbulos — direito 3, esquerdo 2. Alvéolos são unidades de hematose: pneumócitos tipo I (troca) e tipo II (surfactante).</p>
+
+                <h3>Surfactante</h3>
+                <p>Produzido por pneumócitos tipo II; diminui tensão superficial, previne colapso alveolar e facilita expansão pulmonar.</p>
+
+                <h3>Ventilação, difusão e perfusão</h3>
+                <p>Ventilação = movimentação de ar; Difusão = trocas gasosas alvéolo → sangue; Perfusão = fluxo sanguíneo capilar pulmonar.
+                   Relação V/Q (ventilação/perfusão) ideal varia entre regiões do pulmão (melhor bases), e desajustes geram hipoxemia.</p>
+
+                <h3>Volumes e capacidades</h3>
+                <ul>
+                  <li>VC (volume corrente), VR (volume residual), FVC (capacidade vital forçada), FEV1 (volume expirado em 1s).</li>
+                  <li>Obstrutivo: FEV1 ↓ mais que FVC (ex.: asma, enfisema).</li>
+                  <li>Restritivo: FVC ↓, complacência ↓ (ex.: fibrose).</li>
+                </ul>
+
+                <h3>Espaço morto e shunt</h3>
+                <p>Espaço morto anatômico ≈ 150 mL; espaço morto fisiológico = anatômico + alvéolos ventilados não perfundidos.
+                   Shunt = perfusão sem ventilação; ambos geram hipoxemia por mecanismos diferentes.</p>
+
+                <h3>Regulação da respiração</h3>
+                <p>Centros respiratórios (grupo dorsal e ventral) e centro pneumotáxico no tronco; quimiorreceptores centrais respondem a CO₂/pH,
+                   periféricos a PaO₂; receptores pulmonares modulam reflexos respiratórios (irritantes, receptores J).</p>
+
+                <h3>Pressões e complacência</h3>
+                <ul>
+                  <li>Pressão pleural (Ppl) normalmente negativa; pressão alveolar (Palv)</li>
+                  <li>Pressão transpulmonar = Palv − Ppl</li>
+                  <li>Complacência (C) = ΔV/ΔP — reduzida em fibrose, aumentada em enfisema</li>
+                </ul>
+
+                <h3>Saturação e curva de dissociação</h3>
+                <p>SaO₂ normal ≈ 97–98%; <90% indica PaO₂ < 60 mmHg. Curva desloca-se para direita com ↑temp, ↑CO₂, ↓pH (liberação facilitada de O₂).</p>
+
+                <h3>Patologias — pontos-chave</h3>
+                <ul>
+                  <li>Obstrutivas: asma (broncoespasmo), bronquite crônica, enfisema — fluxo expiratório prejudicado.</li>
+                  <li>Restritivas: fibrose, doenças da parede torácica, miopatias respiratórias — volumes reduzidos.</li>
+                </ul>
+
+                <p class="note">Para provas: desenhe gráficos FVC/FEV1 e relacione com obstrutivo vs restritivo; memorize a função do surfactante.</p>
+
+              </div>
+
+              <aside class="aside-card">
+                <div class="card">
+                  <div style="font-weight:800;margin-bottom:6px">Atalhos — Respiratório</div>
+                  <div class="muted">Surfactante (tipo II) | FEV1/FVC ↓ (obstrutivo) | PaO₂ < 60 mmHg → SaO₂ < 90%</div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                    <div style="background:#eef6ff;padding:6px 10px;border-radius:999px;color:var(--accent-2);font-weight:700">Surfactante</div>
+                    <div style="background:#eef6ff;padding:6px 10px;border-radius:999px;color:var(--accent-2);font-weight:700">V/Q</div>
+                    <div style="background:#eef6ff;padding:6px 10px;border-radius:999px;color:var(--accent-2);font-weight:700">Complacência</div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div style="font-weight:800;margin-bottom:6px">Resumo rápido</div>
+                  <ul style="margin:6px 0 0 18px">
+                    <li>Entender Palv, Ppl, Ptp</li>
+                    <li>Reconhecer espaço morto vs shunt</li>
+                    <li>Praticar questões de FEV1/FVC</li>
+                  </ul>
+                </div>
+              </aside>
+            </div>
+          </article>
+
+        </div> <!-- end slides -->
+      </div>
+
+      <!-- progress + controls -->
+      <div style="margin-top:12px">
+        <div class="progress" aria-hidden="true"><div id="progressFill"></div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+          <div class="muted">Slide <span id="slideCount">1</span> / 3</div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button id="autoPlayBtn" class="btn ghost">Auto-play ▶</button>
+            <button id="gotoQuizBtn" class="btn">Ir para o Quiz final</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUIZ FINAL (KISS no final) -->
+    <section id="quizSection" class="quiz-section" aria-labelledby="quizTitle">
+      <div class="quiz-header">
+        <div>
+          <h2 id="quizTitle" style="margin:0">Quiz Final — Revisão Completa</h2>
+          <p class="muted" style="margin:6px 0 0 0">20 perguntas — perguntas mistas (V/F e múltipla). Clique para ver a explicação imediatamente.</p>
+        </div>
+
+        <div class="score-card" id="scoreCard">
+          <div style="font-weight:800">Pontuação</div>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-top:6px">
+            <div class="score-number" id="scoreNum">0</div>
+            <div class="muted">/ 20</div>
+          </div>
+          <div style="margin-top:8px;font-size:13px;color:var(--muted)">Acertos: <span id="correctNum">0</span> • Erros: <span id="wrongNum">0</span></div>
+          <div class="progress-bar" style="margin-top:10px"><div id="scoreBar"></div></div>
+          <div style="margin-top:10px;display:flex;gap:8px">
+            <button id="resetBtn" class="btn ghost" style="flex:1">Resetar</button>
+            <button id="finishBtn" class="btn" style="flex:1">Resultado</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz-grid">
+        <!-- QUESTIONS column -->
+        <div>
+          <!-- We'll list 20 question-cards here. Each card has data-topic for breakdown. -->
+          <!-- Q1 -->
+          <div class="question-card" data-q="1" data-topic="cardiac">
+            <div class="q-title">1) DC = FC × VS — Verdadeiro ou Falso?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Correto — Débito cardíaco (DC) é produto da frequência cardíaca pelo volume sistólico.</div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="question-card" data-q="2" data-topic="cardiac">
+            <div class="q-title">2) A 1ª bulha (S1) é causada pelo fechamento das válvulas mitral e tricúspide — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — S1 é pelo fechamento das válvulas atrioventriculares (mitral e tricúspide).</div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="question-card" data-q="3" data-topic="cardiac">
+            <div class="q-title">3) Pré-carga é diretamente influenciada pelo retorno venoso — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — Pré-carga refere-se ao volume/distorção ventricular antes da sístole, dependente do retorno venoso.</div>
+          </div>
+
+          <!-- Q4 -->
+          <div class="question-card" data-q="4" data-topic="skin">
+            <div class="q-title">4) A epiderme é vascularizada — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="false">Verdadeiro</button>
+              <button class="answer" data-correct="true">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Falso — A epiderme é avascular; recebe nutrientes por difusão a partir da derme.</div>
+          </div>
+
+          <!-- Q5 -->
+          <div class="question-card" data-q="5" data-topic="skin">
+            <div class="q-title">5) Quais são as três camadas principais da pele?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Epiderme, derme e hipoderme</button>
+              <button class="answer" data-correct="false">Endoderme, mesoderme e ectoderme</button>
+              <button class="answer" data-correct="false">Epitélio, tecido nervoso e músculo</button>
+            </div>
+            <div class="explanation" style="display:none">Epiderme (externa), derme (subjacente, vascular) e hipoderme (subcutânea, adiposa).</div>
+          </div>
+
+          <!-- Q6 -->
+          <div class="question-card" data-q="6" data-topic="resp">
+            <div class="q-title">6) O surfactante é produzido pelos pneumócitos tipo II — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — Pneumócitos tipo II sintetizam surfactante que reduz a tensão superficial alveolar.</div>
+          </div>
+
+          <!-- Q7 -->
+          <div class="question-card" data-q="7" data-topic="resp">
+            <div class="q-title">7) Espaço morto anatômico corresponde a porções que participam da hematose — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="false">Verdadeiro</button>
+              <button class="answer" data-correct="true">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Falso — Espaço morto anatômico (ex.: traqueia) não participa da hematose.</div>
+          </div>
+
+          <!-- Q8 -->
+          <div class="question-card" data-q="8" data-topic="cardiac">
+            <div class="q-title">8) Na insuficiência cardíaca com FE reduzida espera-se FE diminuída — escolha a resposta correta</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Fração de ejeção diminuída</button>
+              <button class="answer" data-correct="false">Fração de ejeção aumentada</button>
+              <button class="answer" data-correct="false">Fração de ejeção inalterada</button>
+            </div>
+            <div class="explanation" style="display:none">Insuficiência sistólica caracteriza-se por redução da fração de ejeção.</div>
+          </div>
+
+          <!-- Q9 -->
+          <div class="question-card" data-q="9" data-topic="skin">
+            <div class="q-title">9) A produção de vitamina D pela pele envolve exposição UV — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — 7-dehidrocolesterol converte para pré-vitamina D pela radiação UV.</div>
+          </div>
+
+          <!-- Q10 -->
+          <div class="question-card" data-q="10" data-topic="resp">
+            <div class="q-title">10) Obstrutivo vs Restritivo — em qual padrão FEV1 diminui mais que FVC?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Obstrutivo</button>
+              <button class="answer" data-correct="false">Restritivo</button>
+              <button class="answer" data-correct="false">Nenhum</button>
+            </div>
+            <div class="explanation" style="display:none">Obstrutivo (ex.: asma, enfisema): fluxo espiratório reduzido, FEV1 cai mais.</div>
+          </div>
+
+          <!-- Q11 -->
+          <div class="question-card" data-q="11" data-topic="cardiac">
+            <div class="q-title">11) Barorreceptores carotídeos respondem a mudanças na pressão arterial — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — detectam distensão e modulam reflexos autonômicos.</div>
+          </div>
+
+          <!-- Q12 -->
+          <div class="question-card" data-q="12" data-topic="skin">
+            <div class="q-title">12) Melanina protege a pele filtrando radiação UV — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — melanina reduz danos por UV ao absorver e dispersar radiação.</div>
+          </div>
+
+          <!-- Q13 -->
+          <div class="question-card" data-q="13" data-topic="resp">
+            <div class="q-title">13) A pressão transpulmonar é definida como Palv − Ppl — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — determina o estresse elástico que mantém alveolos abertos.</div>
+          </div>
+
+          <!-- Q14 -->
+          <div class="question-card" data-q="14" data-topic="cardiac">
+            <div class="q-title">14) Teste de esforço é útil para detectar isquemia miocárdica que não aparece em repouso — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — aumento de demanda pode revelar alterações isquêmicas no ECG.</div>
+          </div>
+
+          <!-- Q15 -->
+          <div class="question-card" data-q="15" data-topic="skin">
+            <div class="q-title">15) Fibras colágenas proporcionam resistência à tração na derme — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — colágeno é principal componente estrutural da derme.</div>
+          </div>
+
+          <!-- Q16 -->
+          <div class="question-card" data-q="16" data-topic="resp">
+            <div class="q-title">16) Em um shunt pulmonar, há perfusão sem ventilação — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — sangue passa por capilares não ventilados, causando hipoxemia.</div>
+          </div>
+
+          <!-- Q17 -->
+          <div class="question-card" data-q="17" data-topic="cardiac">
+            <div class="q-title">17) FEV1 é um parâmetro respiratório — escolha a resposta correta</div>
+            <div class="answers">
+              <button class="answer" data-correct="false">Correto — é usado para avaliar função renal</button>
+              <button class="answer" data-correct="true">Falso — é usado na avaliação respiratória (volume expirado em 1s)</button>
+            </div>
+            <div class="explanation" style="display:none">FEV1 é volume expirado no primeiro segundo; é respiratório, não cardíaco.</div>
+          </div>
+
+          <!-- Q18 -->
+          <div class="question-card" data-q="18" data-topic="skin">
+            <div class="q-title">18) A substância fundamental amorfa da derme contém ácido hialurônico — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — ácido hialurônico é componente da matriz extracelular que confere viscosidade.</div>
+          </div>
+
+          <!-- Q19 -->
+          <div class="question-card" data-q="19" data-topic="resp">
+            <div class="q-title">19) Na hipoventilação, espera-se aumento de PaCO₂ — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — ventilação insuficiente retém CO₂ e eleva PaCO₂.</div>
+          </div>
+
+          <!-- Q20 -->
+          <div class="question-card" data-q="20" data-topic="cardiac">
+            <div class="q-title">20) Aumentar contractilidade miocárdica tende a aumentar o VS — V/F?</div>
+            <div class="answers">
+              <button class="answer" data-correct="true">Verdadeiro</button>
+              <button class="answer" data-correct="false">Falso</button>
+            </div>
+            <div class="explanation" style="display:none">Verdadeiro — maior inotropismo eleva a força de ejeção e tende a aumentar VS.</div>
+          </div>
+
+        </div>
+
+        <!-- RIGHT column: dicas, estatísticas por tema -->
+        <aside>
+          <div class="card" style="margin-bottom:12px">
+            <div style="font-weight:800">Dicas de estudo</div>
+            <ol style="margin:8px 0 0 18px">
+              <li>Reescreva os tópicos com suas palavras.</li>
+              <li>Desenhe esquemas (ciclo cardíaco, volumes pulmonares).</li>
+              <li>Resolva quizzes e revise erros.</li>
+              <li>Foque nas fórmulas e nas relações pré/pós-carga.</li>
+            </ol>
+          </div>
+
+          <div class="card" style="margin-bottom:12px">
+            <div style="font-weight:800">Resumo de pontuação por tema</div>
+            <div style="margin-top:8px" class="muted">Abaixo aparecerá o total por tema após responder perguntas.</div>
+            <div style="margin-top:10px">
+              <div style="display:flex;justify-content:space-between"><div>Cardíaca</div><div id="cardiacScore">0 / 0</div></div>
+              <div style="display:flex;justify-content:space-between"><div>Pele</div><div id="skinScore">0 / 0</div></div>
+              <div style="display:flex;justify-content:space-between"><div>Respiratória</div><div id="respScore">0 / 0</div></div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:12px">
+            <div style="font-weight:800">Atalhos & revisão rápida</div>
+            <div class="muted" style="margin-top:8px">
+              - DC = FC×VS • S1 = AV • S2 = SL<br>
+              - Epiderme avascular • Derme vascular<br>
+              - Surfactante = pneumócito II • V/Q importante
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- minimal footer (no zip/GitHub mention) -->
+    <footer style="margin-top:24px;text-align:center;color:var(--muted);font-size:13px">
+      <div>Arquivo local — abra este <code>index.html</code> no navegador para estudar.</div>
+    </footer>
+
+  </div> <!-- end container -->
+
+  <!-- =========================================================================
+       JAVASCRIPT (carrossel, autoplay, expand, quiz logic, scoring por tema)
+       ========================================================================= -->
+  <script>
+  /* =========================================================================
+     Helper utilities
+     ========================================================================= */
+  function $(sel, ctx=document) { return ctx.querySelector(sel); }
+  function $all(sel, ctx=document) { return Array.from(ctx.querySelectorAll(sel)); }
+
+  /* =========================================================================
+     Carousel control
+     ========================================================================= */
+  (function(){
+    const slidesWrap = $('#slides');
+    const slides = $all('.slide', slidesWrap);
+    const total = slides.length;
+    let idx = 0;
+    const slideCountEl = $('#slideCount');
+    const progressFill = $('#progressFill');
+
+    function update(){
+      slidesWrap.style.transform = 'translateX(' + (-idx * 100) + '%)';
+      // update toc active
+      $all('.toc-btn').forEach((btn,i)=>{
+        btn.classList.toggle('active', i === idx);
+        btn.setAttribute('aria-selected', i === idx ? 'true' : 'false');
+      });
+      slideCountEl.textContent = (idx+1);
+      const pct = Math.round(((idx+1)/total)*100);
+      if(progressFill) progressFill.style.width = pct + '%';
+    }
+
+    // prev/next
+    $('#prevBtn').addEventListener('click', ()=> { idx = (idx - 1 + total) % total; update(); });
+    $('#nextBtn').addEventListener('click', ()=> { idx = (idx + 1) % total; update(); });
+
+    // toc buttons
+    $all('.toc-btn').forEach((btn,i)=> btn.addEventListener('click', ()=> { idx = i; update(); }));
+
+    // keyboard
+    window.addEventListener('keydown', (e)=> {
+      if(e.key === 'ArrowLeft') $('#prevBtn').click();
+      if(e.key === 'ArrowRight') $('#nextBtn').click();
+    });
+
+    // autoplay toggle
+    let autoplay = false;
+    let timer = null;
+    $('#autoPlayBtn').addEventListener('click', ()=>{
+      autoplay = !autoplay;
+      if(autoplay){
+        $('#autoPlayBtn').textContent = 'Auto-play ⏸';
+        timer = setInterval(()=> { idx = (idx + 1) % total; update(); }, 4200);
+      } else {
+        $('#autoPlayBtn').textContent = 'Auto-play ▶';
+        clearInterval(timer);
+      }
+    });
+
+    // expand/collapse summary
+    let expanded = false;
+    $('#expandBtn').addEventListener('click', ()=>{
+      expanded = !expanded;
+      $('#expandBtn').textContent = expanded ? 'Fechar resumo completo' : 'Abrir resumo completo';
+      $all('.summary').forEach(s => s.style.maxHeight = expanded ? 'none' : '64vh');
+      $('#expandBtn').setAttribute('aria-pressed', expanded ? 'true' : 'false');
+    });
+
+    // goto quiz
+    $('#gotoQuizBtn').addEventListener('click', ()=> {
+      document.getElementById('quizSection').scrollIntoView({behavior:'smooth'});
+    });
+
+    // touch support - simple swipe
+    (function(){
+      let startX = null;
+      let threshold = 40; // px
+      slidesWrap.addEventListener('touchstart', (e)=> { startX = e.touches[0].clientX; });
+      slidesWrap.addEventListener('touchend', (e)=> {
+        if(startX === null) return;
+        const endX = e.changedTouches[0].clientX;
+        const diff = endX - startX;
+        if(Math.abs(diff) > threshold){
+          if(diff < 0) { idx = (idx + 1) % total; }
+          else { idx = (idx - 1 + total) % total; }
+          update();
+        }
+        startX = null;
+      });
+    })();
+
+    // initial
+    update();
+  })();
+
+  /* =========================================================================
+     Quiz logic
+     - handles click, marking, scoring, per-topic breakdown, reset, finish
+     ========================================================================= */
+  (function(){
+    const qCards = $all('.question-card');
+    const totalQ = qCards.length;
+    let correct = 0, wrong = 0;
+
+    // per-topic tracking
+    const topics = { cardiac: {correct:0, total:0}, skin: {correct:0, total:0}, resp: {correct:0, total:0} };
+    // count totals
+    qCards.forEach(card => {
+      const topic = card.dataset.topic || 'other';
+      if(!topics[topic]) topics[topic] = {correct:0, total:0};
+      topics[topic].total += 1;
+    });
+
+    // UI elements
+    const scoreNum = $('#scoreNum');
+    const correctNum = $('#correctNum');
+    const wrongNum = $('#wrongNum');
+    const scoreBar = $('#scoreBar');
+
+    // update side per-topic UI
+    function refreshTopicUI(){
+      $('#cardiacScore').textContent = (topics.cardiac.correct || 0) + ' / ' + (topics.cardiac.total || 0);
+      $('#skinScore').textContent = (topics.skin.correct || 0) + ' / ' + (topics.skin.total || 0);
+      $('#respScore').textContent = (topics.resp.correct || 0) + ' / ' + (topics.resp.total || 0);
+    }
+
+    // update main score UI
+    function updateScoreUI(){
+      scoreNum.textContent = correct;
+      correctNum.textContent = correct;
+      wrongNum.textContent = wrong;
+      const pct = Math.round((correct / totalQ) * 100);
+      scoreBar.style.width = pct + '%';
+    }
+
+    // initialize
+    updateScoreUI();
+    refreshTopicUI();
+
+    // attach handlers
+    qCards.forEach(card => {
+      const answers = $all('.answer', card);
+      answers.forEach(btn => {
+        btn.addEventListener('click', ()=> {
+          // ignore if already answered
+          if(btn.classList.contains('disabled')) return;
+
+          const isCorrect = (btn.dataset.correct === 'true');
+          const expl = $('.explanation', card);
+          // mark classes
+          if(isCorrect){
+            btn.classList.add('correct');
+            correct++;
+            // increment topic correct
+            const t = card.dataset.topic || 'other';
+            topics[t].correct += 1;
+          } else {
+            btn.classList.add('wrong');
+            wrong++;
+            // show the correct sibling
+            answers.forEach(sib => { if(sib.dataset.correct === 'true') sib.classList.add('correct'); });
+          }
+
+          // disable all answers for this card
+          answers.forEach(a => a.classList.add('disabled'));
+
+          // show explanation
+          if(expl) expl.style.display = 'block';
+
+          // update UI
+          updateScoreUI();
+          refreshTopicUI();
+        });
+      });
+    });
+
+    // reset button
+    $('#resetBtn').addEventListener('click', ()=> {
+      // reset counters
+      correct = 0; wrong = 0;
+      for(const k in topics) topics[k].correct = 0;
+      // reset UI
+      qCards.forEach(card => {
+        $all('.answer', card).forEach(a => a.classList.remove('correct','wrong','disabled'));
+        const expl = $('.explanation', card);
+        if(expl) expl.style.display = 'none';
+      });
+      updateScoreUI();
+      refreshTopicUI();
+      // scroll to quiz top
+      document.getElementById('quizSection').scrollIntoView({behavior:'smooth'});
+    });
+
+    // finish button - show summary
+    $('#finishBtn').addEventListener('click', ()=> {
+      const pct = Math.round((correct / totalQ) * 100);
+      const message = [
+        'Resultado final',
+        'Acertos: ' + correct + ' / ' + totalQ,
+        'Percentual: ' + pct + '%',
+        '',
+        'Detalhes por tema:',
+        'Cardíaca: ' + (topics.cardiac.correct || 0) + ' / ' + (topics.cardiac.total || 0),
+        'Pele: ' + (topics.skin.correct || 0) + ' / ' + (topics.skin.total || 0),
+        'Respiratória: ' + (topics.resp.correct || 0) + ' / ' + (topics.resp.total || 0)
+      ].join('\\n');
+      // simple modal using alert
+      alert(message + '\\n\\n' + (pct >= 85 ? 'Excelente.' : (pct >= 65 ? 'Bom — revise pontos errados.' : 'Recomendado revisar com atenção.')));
+      // scroll to top
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+
+  })();
+
+  /* =========================================================================
+     Accessibility / small improvements
+     - focus handling for keyboard users
+     ========================================================================= */
+  (function(){
+    // allow Enter/Space on answer buttons
+    document.addEventListener('keydown', (e)=> {
+      if(e.key === ' ' || e.key === 'Enter'){
+        const el = document.activeElement;
+        if(el && el.classList && el.classList.contains('answer')) el.click();
+      }
+    });
+
+    // set tabindex for answers for keyboard navigation
+    $all('.answer').forEach(a => a.setAttribute('tabindex','0'));
+    // set tabindex for toc buttons
+    $all('.toc-btn').forEach(b => b.setAttribute('tabindex','0'));
+  })();
+
+  </script>
+</body>
+</html>
